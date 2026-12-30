@@ -1,0 +1,15 @@
+This release extracts the HammingMark main experiment from a research repository
+originally built on MarkLLM (https://github.com/THU-BPM/MarkLLM).
+
+MarkLLM: Copyright 2024 THU-BPM MarkLLM. Licensed under Apache License 2.0.
+The dataset-loading and generation workflow have been adapted and simplified;
+the original generic framework, other algorithms, and attack tooling are omitted.
+
+The HammingMark core derives from
+watermark/sentence_watermoe/sentence_latent_chain.py in the original repository.
+It has been refactored into hammingmark/hashing.py and hammingmark/watermark.py.
+Projection tables are now explicit artifacts, generation length settings are
+honored, prompt text is excluded from detection, and fallback uses the latest
+candidate as specified in the paper rather than the highest-matching candidate.
+
+Datasets and model weights retain their respective original terms and licenses.
