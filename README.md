@@ -3,15 +3,15 @@
 [![arXiv](https://img.shields.io/badge/arXiv-2609.37218-b31b1b.svg)](https://arxiv.org/abs/2609.37218)
 ![ICLR 2027](https://img.shields.io/badge/ICLR%202027-Accepted-brightgreen.svg)
 
-🎉 **论文已被 ICLR 2027 接收。**
+🎉 **Accepted to ICLR 2027.**
 
-📄 **[Beyond Semantic Narrowing: Robust and Efficient LLM Watermarking with Hamming Neighborhoods](https://arxiv.org/abs/2609.37218)**
+Official implementation of **[Beyond Semantic Narrowing: Robust and Efficient LLM Watermarking with Hamming Neighborhoods](https://arxiv.org/abs/2609.37218)**.
 
-📝 主实验代码：构造 hash 表 → 嵌入水印 → 检测并计算 **TPR@1% FPR / AUC**。
+📝 Build the hash table → embed watermarks → detect and evaluate **TPR@1% FPR / AUC**.
 
-## 🛠️ 1. 配置环境
+## 🛠️ 1. Environment Setup
 
-使用 Python 3.10，在仓库根目录执行：
+Use Python 3.10 and run the following commands from the repository root:
 
 ```bash
 conda create -n hammingmark python=3.10 -y
@@ -20,9 +20,9 @@ python -m pip install -r requirements.txt
 python -m nltk.downloader punkt punkt_tab
 ```
 
-已有 MarkLLM 环境时，可跳过创建环境，使用 `conda activate markllm`，再执行上面的安装命令。
+Already using a MarkLLM environment? Run `conda activate markllm` instead of creating a new environment, then run the installation commands above.
 
-准备好生成模型与 SemStamp 的 SBERT 编码器，将下面的路径替换为实际位置：
+Prepare a generation model and the SemStamp SBERT encoder, then replace the paths below:
 
 ```bash
 export MODEL=/path/to/Mistral-7B-Instruct-v0.2
@@ -31,11 +31,11 @@ export HASH_TABLE=artifacts/simhash_8bit_seed42.npz
 export CUDA_VISIBLE_DEVICES=0
 ```
 
-生成模型可换成 Qwen2.5-7B-Instruct 等 Hugging Face 因果语言模型。模型权重需自行准备。
+You can replace the generator with Qwen2.5-7B-Instruct or another compatible Hugging Face causal language model. Model weights must be obtained separately.
 
-## 🚀 2. 运行实验
+## 🚀 2. Run Experiments
 
-### 第一步：构造 hash 表
+### Step 1: Build the Hash Table
 
 ```bash
 python build_hash_code.py \
@@ -45,9 +45,9 @@ python build_hash_code.py \
   --local_files_only
 ```
 
-生成的 hash 表供嵌入和检测共用，只需构造一次。更改位数或 hash 随机种子时，请使用新的文件名。
+Build the table once and reuse it for both embedding and detection. Use a new filename when changing the hash length or projection seed.
 
-### 第二步：生成、嵌入与检测
+### Step 2: Generate, Embed, and Detect
 
 ```bash
 python run_arg_detection.py \
@@ -63,48 +63,48 @@ python run_arg_detection.py \
   --output_dir results/mistral_booksum
 ```
 
-程序自动生成水印文本与无水印文本，完成检测并输出指标。
+The script generates paired watermarked and unwatermarked texts, runs detection, and computes the metrics.
 
-**切换数据集：** 修改 `--dataset_type` 和 `--dataset_path`。
+**Switch datasets:** change `--dataset_type` and `--dataset_path`.
 
-| 数据集 | `--dataset_type` | `--dataset_path` |
+| Dataset | `--dataset_type` | `--dataset_path` |
 | --- | --- | --- |
 | BookSum | `booksum` | `data/booksum.csv` |
 | Multi-News | `multinews` | `data/multi_news.jsonl` |
 | ELI5 | `eli5` | `data/eli5.jsonl` |
-| C4 | `c4` | `/path/to/processed_c4.json`，需自行准备 |
-| 自定义 JSONL | `jsonl` | `/path/to/custom.jsonl`，每行包含 `prompt` 字段 |
+| C4 | `c4` | `/path/to/processed_c4.json` |
+| Custom JSONL | `jsonl` | `/path/to/custom.jsonl` |
 
-数据集需自行准备，并放到表中对应路径；公开仓库不包含数据集文件。自定义 JSONL 每行格式为 `{"prompt": "Your input text."}`。字段可通过 `--prompt_field` 指定，提示词前缀可通过 `--global_prompt` 设置。
+Datasets are **not included** in this repository. Prepare them locally at the paths above. Custom JSONL files should contain one record per line, for example `{"prompt": "Your input text."}`. Use `--prompt_field` to select another field and `--global_prompt` to set an instruction prefix.
 
-**常用参数：**
+**Common options:**
 
-| 参数 | 用途 |
+| Argument | Purpose |
 | --- | --- |
-| `--model_path` | 生成模型路径 |
-| `--hash_code_path` | 第一步生成的 hash 表路径 |
-| `--max_samples` / `--start_index` | 样本数 / 起始位置，从 0 开始 |
-| `--min_new_tokens` / `--max_new_tokens` | 生成长度范围 |
-| `--accept_min_match_bits` | 嵌入时的匹配位数，默认 `6` |
-| `--detect_mode` | `edge_vote` 或 `global_bits`，默认 `edge_vote` |
-| `--max_resample` | 每句最多采样次数，默认 `16` |
-| `--seed` | 文本生成随机种子，与构造 hash 表的种子独立 |
+| `--model_path` | Generation model path |
+| `--hash_code_path` | Hash table created in Step 1 |
+| `--max_samples` / `--start_index` | Sample count / starting index, beginning at 0 |
+| `--min_new_tokens` / `--max_new_tokens` | Generation length range |
+| `--accept_min_match_bits` | Matching bits required for embedding; default: `6` |
+| `--detect_mode` | `edge_vote` or `global_bits`; default: `edge_vote` |
+| `--max_resample` | Maximum candidate attempts per sentence; default: `16` |
+| `--seed` | Generation seed, independent of the hash projection seed |
 
-多 GPU 加载可将 `--device cuda:0` 替换为 `--device_map auto`。需要模型的聊天模板时，添加 `--use_chat_template`。
+For multi-GPU loading, replace `--device cuda:0` with `--device_map auto`. Add `--use_chat_template` to use the model's chat template.
 
-### 📁 查看结果
+### 📁 View Results
 
-结果保存在 `--output_dir` 指定的目录：
+Results are saved under `--output_dir`:
 
-- `metrics.json`：**`tpr_at_1pct_fpr`** 和 **`auc`** 等检测指标。
-- `evaluation.csv`：生成文本、检测分数和判定结果。
-- `config.json`：本次实验的参数配置。
+- `metrics.json`: **`tpr_at_1pct_fpr`** and **`auc`**, along with other detection metrics.
+- `evaluation.csv`: generated texts, detection scores, and decisions.
+- `config.json`: settings used for the experiment.
 
-不同实验请使用不同输出目录；覆盖已有结果时添加 `--overwrite`。
+Use a separate output directory for each experiment. Add `--overwrite` to replace existing results.
 
-## 🔍 3. 单独检测文本
+## 🔍 3. Detect Existing Text
 
-不需要加载生成模型，只需提供 hash 表和待检测文本：
+No generation model is needed. Provide the hash table and a text file:
 
 ```bash
 python run_arg_detection.py --mode detect \
@@ -114,15 +114,15 @@ python run_arg_detection.py --mode detect \
   --output_dir results/detection
 ```
 
-文本中不要包含原始 prompt。检测结果保存在 `detection.json`。
+Provide only the generated continuation, without its original prompt. Results are saved to `detection.json`.
 
-更多参数可通过 `python build_hash_code.py --help` 和 `python run_arg_detection.py --help` 查看。
+For all available options, run `python build_hash_code.py --help` or `python run_arg_detection.py --help`.
 
-## 🚧 鲁棒性测试
+## 🚧 Robustness Tests
 
 Robustness tests are coming soon.
 
-## 📚 引用
+## 📚 Citation
 
 ```bibtex
 @article{sun2026hammingmark,
@@ -137,4 +137,4 @@ Robustness tests are coming soon.
 
 ---
 
-基于 [MarkLLM](https://github.com/THU-BPM/MarkLLM) 整理，第三方声明与许可证见 [NOTICE](NOTICE) 和 [LICENSE](LICENSE)。
+Built on [MarkLLM](https://github.com/THU-BPM/MarkLLM). See [NOTICE](NOTICE) and [LICENSE](LICENSE) for attribution and licensing information.
